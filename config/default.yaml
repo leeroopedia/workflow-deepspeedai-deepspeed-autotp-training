@@ -1,0 +1,45 @@
+# Default configuration for AutoTP Training
+# Override values via CLI args or experiment configs
+
+# Model
+model:
+  name_or_path: "meta-llama/Llama-2-7b-hf"
+  dtype: "bf16"  # bf16 or fp16
+
+# Data
+data:
+  dataset_name: "wikitext"
+  dataset_config: "wikitext-2-raw-v1"
+  max_length: 1024
+  split: "train"
+  validation_split: "validation"
+
+# Training
+training:
+  num_epochs: 3
+  per_device_batch_size: 2
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_steps: 100
+  max_steps: -1  # -1 means use num_epochs
+  logging_steps: 10
+  save_steps: 500
+  seed: 42
+
+# Tensor Parallelism
+tensor_parallel:
+  autotp_size: 2  # Number of GPUs per TP group
+  overlap_comm: false
+
+# ZeRO Optimization
+zero:
+  stage: 1
+  allgather_partitions: true
+  reduce_scatter: true
+
+# Output
+output:
+  dir: "./outputs"
+  checkpoint_dir: "./checkpoints"
+  logging_dir: "./logs"

@@ -1,0 +1,37 @@
+# LLaMA-2 7B with 4-way tensor parallelism
+# Designed for a node with 4+ GPUs (e.g., 4x A100)
+#
+# Usage:
+#   deepspeed --num_gpus=4 scripts/train.py --config config/experiments/llama2_7b_tp4.yaml
+
+model:
+  name_or_path: "meta-llama/Llama-2-7b-hf"
+  dtype: "bf16"
+
+data:
+  dataset_name: "wikitext"
+  dataset_config: "wikitext-2-raw-v1"
+  max_length: 2048
+
+training:
+  num_epochs: 1
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 8
+  learning_rate: 1.0e-5
+  weight_decay: 0.01
+  warmup_steps: 50
+  logging_steps: 10
+  save_steps: 200
+  seed: 42
+
+tensor_parallel:
+  autotp_size: 4
+  overlap_comm: false
+
+zero:
+  stage: 1
+
+output:
+  dir: "./outputs/llama2_7b_tp4"
+  checkpoint_dir: "./checkpoints/llama2_7b_tp4"
+  logging_dir: "./logs/llama2_7b_tp4"
